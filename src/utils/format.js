@@ -1,0 +1,1 @@
+export const formatPrix = (prix) => `${Number(prix).toFixed(2)} €`;
