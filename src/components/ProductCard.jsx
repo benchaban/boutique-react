@@ -1,15 +1,25 @@
 import { formatPrix } from "../utils/format";
 
 const ProductCard = ({
+  titre,
   title,
+  prix,
   price,
+  image,
   thumbnail,
-  discountPercentage = 0,
-  stock = 0,
+  remise,
+  discountPercentage,
+  stock,
   onAddToCart,
 }) => {
-  const isPromo = discountPercentage > 10;
-  const isLowStock = stock < 10;
+  const nomProduit = titre ?? title ?? "Produit";
+  const prixProduit = prix ?? price ?? 0;
+  const imageProduit = image ?? thumbnail ?? "";
+  const remiseProduit = remise ?? discountPercentage ?? 0;
+  const stockProduit = stock ?? 0;
+
+  const isPromo = Number(remiseProduit) > 10;
+  const isLowStock = Number(stockProduit) < 10;
 
   return (
     <article className="product-card">
@@ -18,15 +28,13 @@ const ProductCard = ({
         {isLowStock && <span className="badge badge-stock">Stock limité</span>}
       </div>
 
-      <img src={thumbnail} alt={title} className="product-image" />
-      <h3 className="product-title">{title}</h3>
-      <p className="product-price">{formatPrix(price)}</p>
+      {imageProduit && (
+        <img src={imageProduit} alt={nomProduit} className="product-image" />
+      )}
+      <h3 className="product-title">{nomProduit}</h3>
+      <p className="product-price">{formatPrix(prixProduit)}</p>
 
-      <button
-        type="button"
-        className="btn-add"
-        onClick={() => onAddToCart?.({ title, price, thumbnail })}
-      >
+      <button type="button" className="btn-add" onClick={onAddToCart}>
         Ajouter au panier
       </button>
     </article>
