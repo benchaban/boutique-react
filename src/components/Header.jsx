@@ -1,11 +1,11 @@
-const Header = ({ cartCount = 0 }) => {
+const Header = ({ nombreArticles = 0 }) => {
   return (
     <header className="header">
-      <div className="brand">Ma Boutique</div>
-      <nav className="nav">
+      <div className="header-brand">Ma Boutique</div>
+      <nav className="header-nav">
         <a href="#accueil">Accueil</a>
         <a href="#produits">Produits</a>
-        <a href="#panier">Panier{cartCount > 0 ? ` (${cartCount})` : ""}</a>
+        <a href="#panier">Panier ({nombreArticles})</a>
       </nav>
     </header>
   );

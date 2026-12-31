@@ -1,42 +1,50 @@
 import { formatPrix } from "../utils/format";
 
 const ProductCard = ({
-  titre,
-  title,
-  prix,
-  price,
-  image,
-  thumbnail,
-  remise,
-  discountPercentage,
-  stock,
-  onAddToCart,
+  produit,
+  estFavori,
+  onBasculerFavori,
+  onAjouterAuPanier,
 }) => {
-  const nomProduit = titre ?? title ?? "Produit";
-  const prixProduit = prix ?? price ?? 0;
-  const imageProduit = image ?? thumbnail ?? "";
-  const remiseProduit = remise ?? discountPercentage ?? 0;
-  const stockProduit = stock ?? 0;
-
-  const isPromo = Number(remiseProduit) > 10;
-  const isLowStock = Number(stockProduit) < 10;
+  const estPromo = produit.discountPercentage > 10;
+  const stockLimite = produit.stock < 10;
 
   return (
     <article className="product-card">
       <div className="badges">
-        {isPromo && <span className="badge badge-promo">Promo</span>}
-        {isLowStock && <span className="badge badge-stock">Stock limité</span>}
+        {estPromo && <span className="badge badge-promo">Promo</span>}
+        {stockLimite && (
+          <span className="badge badge-stock">Stock limité</span>
+        )}
       </div>
 
-      {imageProduit && (
-        <img src={imageProduit} alt={nomProduit} className="product-image" />
-      )}
-      <h3 className="product-title">{nomProduit}</h3>
-      <p className="product-price">{formatPrix(prixProduit)}</p>
+      <img
+        src={produit.thumbnail}
+        alt={produit.title}
+        className="product-image"
+      />
 
-      <button type="button" className="btn-add" onClick={onAddToCart}>
-        Ajouter au panier
-      </button>
+      <h3 className="product-title">{produit.title}</h3>
+      <p className="product-price">{formatPrix(produit.price)}</p>
+
+      <div className="product-actions">
+        <button
+          type="button"
+          className="btn-heart"
+          aria-label="Ajouter aux favoris"
+          onClick={() => onBasculerFavori(produit.id)}
+        >
+          {estFavori ? "♥" : "♡"}
+        </button>
+
+        <button
+          type="button"
+          className="btn-add"
+          onClick={() => onAjouterAuPanier(produit)}
+        >
+          Ajouter au panier
+        </button>
+      </div>
     </article>
   );
 };
