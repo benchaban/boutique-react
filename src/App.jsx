@@ -2,15 +2,21 @@ import { useState } from "react";
 import produits, { categories } from "./data/produits";
 import Header from "./components/Header";
 import CategoryFilter from "./components/CategoryFilter";
+import BarreRecherche from "./components/BarreRecherche";
 import ProductList from "./components/ProductList";
 import Panier from "./components/Panier";
+import FormulaireCommande from "./components/FormulaireCommande";
+import FormulaireContact from "./components/FormulaireContact";
 
 function App() {
   const [panier, setPanier] = useState([]);
   const [favoris, setFavoris] = useState([]);
   const [categorieActive, setCategorieActive] = useState("tous");
+  const [recherche, setRecherche] = useState("");
+  const [messageCommande, setMessageCommande] = useState("");
 
   const handleAjouterAuPanier = (produit) => {
+    setMessageCommande("");
     setPanier((prev) => [...prev, produit]);
   };
 
@@ -30,23 +36,37 @@ function App() {
     );
   };
 
-  const produitsFiltres =
-    categorieActive === "tous"
-      ? produits
-      : produits.filter((p) => p.category === categorieActive);
+  const handleConfirmerCommande = (nomClient) => {
+    setPanier([]);
+    setMessageCommande(`Merci ${nomClient}, votre commande est enregistrée`);
+  };
+
+  const texte = recherche.trim().toLowerCase();
+  const produitsFiltres = produits.filter((p) => {
+    const correspondCategorie =
+      categorieActive === "tous" || p.category === categorieActive;
+    const correspondRecherche =
+      texte === "" || p.title.toLowerCase().includes(texte);
+    return correspondCategorie && correspondRecherche;
+  });
 
   return (
     <div className="app">
       <Header nombreArticles={panier.length} />
 
       <main className="container">
-        <section id="produits">
-          <h2>Produits</h2>
+        <section id="categories">
+          <h2>Catégories</h2>
           <CategoryFilter
             categories={categories}
             categorieActive={categorieActive}
             onChoisirCategorie={setCategorieActive}
           />
+        </section>
+
+        <section id="produits">
+          <h2>Nos produits</h2>
+          <BarreRecherche valeur={recherche} onChanger={setRecherche} />
           <ProductList
             produits={produitsFiltres}
             favoris={favoris}
@@ -56,11 +76,26 @@ function App() {
         </section>
 
         <section id="panier">
-          <h2>Panier</h2>
+          <h2>Mon panier</h2>
           <Panier
             articles={panier}
             onSupprimerArticle={handleSupprimerArticle}
           />
+
+          {messageCommande && (
+            <p className="form-success">{messageCommande}</p>
+          )}
+
+          {panier.length > 0 && (
+            <FormulaireCommande
+              onConfirmerCommande={handleConfirmerCommande}
+            />
+          )}
+        </section>
+
+        <section id="contact">
+          <h2>Contactez-nous</h2>
+          <FormulaireContact />
         </section>
       </main>
     </div>
